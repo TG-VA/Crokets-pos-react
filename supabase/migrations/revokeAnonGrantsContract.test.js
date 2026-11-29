@@ -17,7 +17,9 @@ const statements = sql
   .filter(Boolean);
 
 const grantsToAnon = statements.filter(
-  (statement) => statement.startsWith("grant ") && /\bto anon\b/.test(statement)
+  (statement) =>
+    statement.startsWith("grant ") &&
+    /\bto [^;]*\b(anon|public)\b/.test(statement)
 );
 
 describe("acceso de anon a public", () => {

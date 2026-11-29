@@ -40,6 +40,8 @@ grant select (id, user_id, branch_id, status, ended_at) on table public.user_ses
 
 grant execute on function public.get_email_by_username(text) to anon;
 grant execute on function public.get_branch_by_device(text) to anon;
+-- Provisional: register_pos_device no comprueba p_admin_id y es el unico camino de
+-- escritura sin sesion. Pendiente en KNOWN_ISSUES.md #105; se corrige en un PR aparte.
 grant execute on function public.register_pos_device(text, uuid, uuid) to anon;
 
 alter default privileges for role postgres in schema public revoke all on tables from anon;
