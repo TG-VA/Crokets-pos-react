@@ -103,6 +103,9 @@ describe("customersListCalculationService", () => {
       expect(ids("juan2")).toEqual(["c"]);
       expect(ids("ana1")).toEqual([]);
       expect(ids("calle 5")).toEqual([]);
+      // Protege los anclajes ^ y $ de PHONE_LIKE_PATTERN: ANA tiene "55" en el telefono.
+      expect(ids("55juan")).toEqual([]);
+      expect(ids("juan55")).toEqual([]);
     });
 
     it("busca en nombre, telefono y correo sin distinguir mayusculas", () => {
