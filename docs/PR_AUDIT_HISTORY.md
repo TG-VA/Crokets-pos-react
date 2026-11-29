@@ -3238,3 +3238,16 @@ en `.gitignore` para ignorar tambien symlinks. Ejecución: 363 archivos / 3657 t
 - Mutaciones M1 a M8 (select al enfocar, guard en cero del hook, deps del reinicio, temporizador, singular, Enter al botón, key del Fragment, desarme por blur) detectadas.
 - Observación: la descripción del PR conserva el conteo 363 / 3694 en "Verificación local".
 - Pendiente humano: prueba en Electron con recarga realtime durante la captura y aviso en 1366x768.
+
+---
+
+## Informe de Auditoría — PR #253 `fix(db): revocar a anon el acceso a public salvo lo del login` (28 de noviembre de 2026)
+
+**Veredicto:** APROBADO CON OBSERVACIONES (0 bloqueantes, 0 importantes, 2 sugerencias). Head `2d1ff7d`, base `836a78e`.
+
+- Revoca a `anon` todo el acceso a `public` y deja solo lo que el login necesita: `get_email_by_username`, `users(id, username)`, `branches`, `user_sessions` por columnas (incluida `branch_id`) y las RPCs de dispositivo. Contrastado contra `Login.jsx` y `deviceBranchService.js`; el `insert` en `user_sessions` ocurre ya como `authenticated`.
+- Ejecución: tests, build, `check:agents`, Prettier y ESLint en verde; CI en verde.
+- Mutaciones: 5 de 6 detectadas por el contrato SQL; sobrevive `grant all on table public.customers to public`.
+- Sugerencia 1: endurecer `grantsToAnon` para que detecte grants a `PUBLIC`, que `anon` hereda.
+- Sugerencia 2: referenciar en la migración el pendiente de `register_pos_device`, que sigue ejecutable sin sesión (no es regresión).
+- Pendiente humano: aplicar la migración y probar login normal, login con sesión abierta de otro usuario, recuperación de la sesión propia y activación de un dispositivo nuevo; confirmar que `revoke execute ... from public` no quita acceso a `authenticated`.
