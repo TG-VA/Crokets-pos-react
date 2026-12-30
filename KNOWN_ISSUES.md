@@ -3225,7 +3225,7 @@ en `AdminAuthorizationModal`. La politica de insert de `cash_movements` solo exi
 caja abierta sea del usuario, asi que un cajero podia insertar una `salida` directo por PostgREST.
 
 **Solucion:** trigger `cash_exit_admin_or_grant` (`BEFORE INSERT`) en la migracion
-`20261122150000`. Desde la API, una `salida` exige `is_admin()` o un grant vigente de
+`20261230203004`. Desde la API, una `salida` exige `is_admin()` o un grant vigente de
 `cash_exit_access` para quien llama y la sucursal del movimiento. `authorize-admin-action` registra
 esa autorizacion por 10 minutos. No cambia ningun cliente ni requiere instalador nuevo.
 
