@@ -1,6 +1,7 @@
 import React from "react";
 import ProductsSearchModal from "../../Modals/ProductsSearchModal/ProductsSearchModal";
 import AppModal from "../../../AppModal/AppModal";
+import AdminAuthorizationModal from "../../../AdminAuthorizationModal/AdminAuthorizationModal";
 import styles from "./ProductsDelete.module.css";
 import { useProductsDelete } from "./hooks/useProductsDelete";
 
@@ -24,6 +25,10 @@ const ProductsDelete = () => {
     handleDelete,
     canDelete,
     CONFIRM_TEXT,
+    reauthorizationOpen,
+    closeReauthorization,
+    handleReauthorized,
+    branchId,
   } = useProductsDelete();
 
   return (
@@ -212,6 +217,17 @@ const ProductsDelete = () => {
           onConfirm={appModal.onConfirm || closeAppModal}
           onCancel={appModal.onCancel || closeAppModal}
           onClose={closeAppModal}
+        />
+
+        <AdminAuthorizationModal
+          isOpen={reauthorizationOpen}
+          onClose={closeReauthorization}
+          onAuthorized={handleReauthorized}
+          action="products_delete_access"
+          title="Autorización vencida"
+          message="La autorización para eliminar productos venció. Un administrador debe autorizar de nuevo para eliminar este producto."
+          targetId="/products/eliminar"
+          branchId={branchId}
         />
       </div>
     </div>

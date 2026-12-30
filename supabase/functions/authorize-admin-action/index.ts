@@ -18,6 +18,7 @@ const corsHeaders = {
 const DB_ENFORCED_GRANT_MINUTES: Record<string, number> = {
   inventory_add_access: 30,
   inventory_adjust_access: 30,
+  products_delete_access: 30,
   customers_deactivate: 5,
   deactivate_fiscal_customer: 5,
   cash_exit_access: 10,

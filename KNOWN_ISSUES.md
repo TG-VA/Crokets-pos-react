@@ -3254,3 +3254,32 @@ esa autorizacion por 10 minutos. No cambia ningun cliente ni requiere instalador
 
 **Limitacion:** si la autorizacion vence antes de guardar la salida (mas de 10 minutos), el cajero
 ve el error de guardado y debe volver a pedirla.
+
+### 109. Desactivar productos solo se protegia en la interfaz, y Modificar no lo protegia
+
+**Estado:** listo para desplegar (22 nov 2026, rama `fix/security-products-deactivate-server`).
+
+**Problema:** Productos > Eliminar (que pone `status = false`) pedia la autorizacion de un
+administrador (`products_delete_access`) solo en la interfaz. Productos > Modificar, sin proteger,
+podia guardar el mismo cambio, y cualquier sesion podia hacer `update products set status = false`
+directo por PostgREST.
+
+**Solucion:**
+
+- Trigger `products_deactivate_admin_or_grant` (`BEFORE UPDATE OF status`) en la migracion
+  `20261230202952`: desde la API, pasar de activo a inactivo exige `is_admin()` o un grant vigente
+  de `products_delete_access`. La sucursal no se compara porque el catalogo es global.
+- `authorize-admin-action` registra esa autorizacion por 30 minutos (la de Eliminar se pide al
+  entrar a la seccion).
+- `useProductsModify`: si un no admin guarda un producto que pasa de activo a inactivo, abre
+  `AdminAuthorizationModal` y guarda solo tras la autorizacion. Editar y activar no cambian.
+- `useProductsDelete`: la autorizacion de Eliminar se pide al entrar a la seccion y no vence en la
+  interfaz. Si el trigger responde `ADMIN_GRANT_REQUIRED` (grant vencido), la pantalla vuelve a
+  abrir `AdminAuthorizationModal` y reintenta con el mismo producto, como Inventario.
+  `deleteProductByCodigo` propaga `code` y `hint` del error.
+- Efecto en kits: `delete_kit_transaction` tambien pone `status = false` en el producto del kit, asi
+  que eliminar un kit pasa a exigir admin o grant. La UI ya limita esa accion a administradores
+  (PERMISSIONS.md, Kits), asi que no hay regresion.
+
+**Despliegue:** edge function, luego instalador, luego migracion. Con un instalador anterior, un
+cajero que desactiva desde Modificar recibe el error de guardado.

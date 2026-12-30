@@ -150,6 +150,15 @@ una `salida` desde la API si quien llama no es admin ni tiene un grant vigente d
 `cash_exit_access` para la sucursal del movimiento. `authorize-admin-action` registra esa
 autorizacion por 10 minutos. Las entradas no cambian.
 
+**Desactivar productos: admin o autorizacion vigente (30 dic 2026, migracion `20261230202952`,
+KNOWN_ISSUES #109).** Un trigger en `products` rechaza con `42501` (`ADMIN_GRANT_REQUIRED`) el
+cambio de `status` de activo a inactivo desde la API si quien llama no es admin ni tiene un grant
+vigente de `products_delete_access`. Cubre Eliminar y Modificar: Modificar pide la autorizacion al
+guardar un producto que pasa a inactivo, y Eliminar la vuelve a pedir si el grant vencio (sin salir
+de la pantalla). `authorize-admin-action` la registra por 30 minutos. `delete_kit_transaction`
+tambien desactiva el producto del kit, asi que eliminar un kit pasa a exigir admin o grant; la UI ya
+limita esa accion a administradores.
+
 **Kits: editar y eliminar solo para administradores (1 nov 2026, rama `feat/kits-vigencia-por-fechas`).**
 En Promociones y Kits, los botones Editar, Eliminar y Renovar vigencia solo se muestran si el hook `useIsAdmin`
 (`src/hooks/useIsAdmin.js`, sobre `checkUserIsAdmin`) confirma que el usuario es administrador. Es

@@ -11,9 +11,9 @@
 Los tests se colocan **junto al archivo que prueban**, con sufijo `.test.js` (o `.test.jsx` para
 componentes). No hay carpeta central de tests.
 
-## Cobertura actual (22 nov 2026)
+## Cobertura actual (30 dic 2026)
 
-404 archivos de test (**3913 casos**) concentrados en utilidades puras, contratos de servicios, hooks
+410 archivos de test (**3934 casos**) concentrados en utilidades puras, contratos de servicios, hooks
 y el proceso principal de Electron:
 
 | Área                                                      | Archivo                                                                            |
@@ -80,6 +80,11 @@ y el proceso principal de Electron:
 | Contrato SQL: anon solo con lo del login                  | `supabase/migrations/revokeAnonGrantsContract.test.js`                             |
 | Contrato SQL: desactivar clientes con admin o grant       | `supabase/migrations/customersDeactivateAdminOrGrantContract.test.js`              |
 | Contrato SQL: salidas de caja con admin o grant           | `supabase/migrations/cashExitAdminOrGrantContract.test.js`                         |
+| Contrato SQL: desactivar productos con admin o grant      | `supabase/migrations/productsDeactivateAdminOrGrantContract.test.js`               |
+| Modificar producto: desactivar pide admin                 | `.../ProductsModify/hooks/useProductsModify.test.js`                               |
+| Modificar producto: cableado del modal de autorizacion    | `.../ProductsModify/ProductsModify.test.jsx`                                       |
+| Eliminar producto: reautorizar con el grant vencido       | `.../ProductsDelete/hooks/useProductsDelete.test.js`                               |
+| Eliminar producto: cableado del modal de reautorizacion   | `.../ProductsDelete/ProductsDelete.test.jsx`                                       |
 | Contrato SQL de username insensible a mayusculas          | `supabase/migrations/usersUsernameCaseInsensitiveContract.test.js`                 |
 | Contrato SQL del CHECK de username en minusculas          | `supabase/migrations/usersUsernameLowercaseCheckContract.test.js`                  |
 | Contrato de authorize-admin-action (username)             | `supabase/functions/authorizeAdminActionUsernameContract.test.js`                  |
