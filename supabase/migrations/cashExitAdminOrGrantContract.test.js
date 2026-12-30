@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const read = (path) => readFileSync(join(process.cwd(), path), "utf8");
 
 const sql = read(
-  "supabase/migrations/20261122150000_cash_exit_admin_or_grant.sql"
+  "supabase/migrations/20261230203004_cash_exit_admin_or_grant.sql"
 )
   .replace(/--.*$/gm, "")
   .replace(/\s+/g, " ");
@@ -27,7 +27,9 @@ describe("salidas de efectivo exigen admin o autorizacion vigente", () => {
   });
 
   it("acepta admin o un grant vigente de la misma sucursal", () => {
-    expect(sql).toContain("not public.is_admin()");
+    expect(sql).toContain(
+      "if not public.is_admin() and not exists ( select 1 from public.admin_action_grants g where g.granted_to = v_actor"
+    );
     expect(sql).toContain("g.granted_to = v_actor");
     expect(sql).toContain("g.action = 'cash_exit_access'");
     expect(sql).toContain("g.branch_id = new.branch_id");
@@ -37,7 +39,13 @@ describe("salidas de efectivo exigen admin o autorizacion vigente", () => {
     );
   });
 
-  it("la edge function registra la autorizacion de cash_exit_access", () => {
-    expect(edgeFunction).toMatch(/cash_exit_access: \d+,/);
+  it("nadie puede invocar la funcion del trigger directamente", () => {
+    expect(sql).toContain(
+      "revoke all on function public.cash_exit_admin_or_grant() from public, anon, authenticated;"
+    );
+  });
+
+  it("la edge function registra la autorizacion de cash_exit_access por 10 minutos", () => {
+    expect(edgeFunction).toMatch(/\bcash_exit_access: 10,/);
   });
 });
