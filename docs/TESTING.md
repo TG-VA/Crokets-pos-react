@@ -13,7 +13,7 @@ componentes). No hay carpeta central de tests.
 
 ## Cobertura actual (30 dic 2026)
 
-408 archivos de test (**3925 casos**) concentrados en utilidades puras, contratos de servicios, hooks
+410 archivos de test (**3934 casos**) concentrados en utilidades puras, contratos de servicios, hooks
 y el proceso principal de Electron:
 
 | Área                                                      | Archivo                                                                            |
@@ -78,6 +78,8 @@ y el proceso principal de Electron:
 | Contrato SQL de RLS y escritura admin en branches         | `supabase/migrations/branchesRlsAdminWriteContract.test.js`                        |
 | Contrato SQL de escritura admin en usuarios y roles       | `supabase/migrations/usersRolesWriteAdminOnlyContract.test.js`                     |
 | Contrato SQL: anon solo con lo del login                  | `supabase/migrations/revokeAnonGrantsContract.test.js`                             |
+| Contrato SQL: desactivar clientes con admin o grant       | `supabase/migrations/customersDeactivateAdminOrGrantContract.test.js`              |
+| Contrato SQL: salidas de caja con admin o grant           | `supabase/migrations/cashExitAdminOrGrantContract.test.js`                         |
 | Contrato SQL: desactivar productos con admin o grant      | `supabase/migrations/productsDeactivateAdminOrGrantContract.test.js`               |
 | Modificar producto: desactivar pide admin                 | `.../ProductsModify/hooks/useProductsModify.test.js`                               |
 | Modificar producto: cableado del modal de autorizacion    | `.../ProductsModify/ProductsModify.test.jsx`                                       |
