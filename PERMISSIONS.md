@@ -138,7 +138,7 @@ el modelo de confianza para la sesion iniciada sigue igual.
 la ejecuta `service_role`, desde `authorize-admin-action`, con el administrador que valido su
 contrasena. Hasta aplicar esa migracion `anon` conserva el `EXECUTE` que le dejo `20261122120000`.
 
-**Desactivar clientes: admin o autorizacion vigente (22 nov 2026, migracion `20261122140000`,
+**Desactivar clientes: admin o autorizacion vigente (22 nov 2026, migracion `20261230202716`,
 KNOWN_ISSUES #107).** Un trigger en `customers` rechaza con `42501` (`ADMIN_GRANT_REQUIRED`) el
 cambio de `status` de activo a inactivo desde la API si quien llama no es admin ni tiene un grant
 vigente de `customers_deactivate` o `deactivate_fiscal_customer`. `authorize-admin-action` registra

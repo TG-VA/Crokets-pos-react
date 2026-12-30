@@ -3225,7 +3225,7 @@ la autorizacion de un administrador en `AdminAuthorizationModal`, pero la base n
 cualquier sesion podia hacer `update customers set status = false` directo por PostgREST.
 
 **Solucion:** trigger `customers_deactivate_admin_or_grant` (`BEFORE UPDATE OF status`) en la
-migracion `20261122140000`. Desde la API, pasar de activo a inactivo exige `is_admin()` o un grant
+migracion `20261230202716`. Desde la API, pasar de activo a inactivo exige `is_admin()` o un grant
 vigente de cualquiera de las dos acciones en `admin_action_grants`; la sucursal no se compara
 porque los clientes son globales. `authorize-admin-action` registra esas autorizaciones por 5
 minutos. No cambia ningun cliente ni requiere instalador nuevo.
@@ -3233,4 +3233,6 @@ minutos. No cambia ningun cliente ni requiere instalador nuevo.
 **Despliegue:** primero la edge function, luego la migracion.
 
 **Limitacion:** si la autorizacion vence antes de confirmar (mas de 5 minutos), el cajero ve el
-mensaje generico "No se pudo actualizar" y debe volver a pedirla.
+mensaje generico "No se pudo actualizar" y debe volver a pedirla. El grant no se liga al cliente ni
+se consume al usarlo: mientras este vigente, quien lo recibio puede desactivar cualquier cliente
+desde la API, no solo el que el administrador autorizo.

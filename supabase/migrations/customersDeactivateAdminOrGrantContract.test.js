@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const read = (path) => readFileSync(join(process.cwd(), path), "utf8");
 
 const sql = read(
-  "supabase/migrations/20261122140000_customers_deactivate_admin_or_grant.sql"
+  "supabase/migrations/20261230202716_customers_deactivate_admin_or_grant.sql"
 )
   .replace(/--.*$/gm, "")
   .replace(/\s+/g, " ");
@@ -41,7 +41,7 @@ describe("desactivar clientes exige admin o autorizacion vigente", () => {
   });
 
   it("la edge function registra la autorizacion de ambas acciones", () => {
-    expect(edgeFunction).toMatch(/customers_deactivate: \d+,/);
-    expect(edgeFunction).toMatch(/deactivate_fiscal_customer: \d+,/);
+    expect(edgeFunction).toMatch(/customers_deactivate: [1-9]\d*,/);
+    expect(edgeFunction).toMatch(/deactivate_fiscal_customer: [1-9]\d*,/);
   });
 });
