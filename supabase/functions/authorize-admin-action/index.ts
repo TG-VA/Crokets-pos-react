@@ -187,6 +187,50 @@ Deno.serve(async (req) => {
 
     await supabaseAuthClient.auth.signOut({ scope: "local" });
 
+    // La activacion del dispositivo ocurre antes del login: no hay sesion a la cual
+    // ligar una autorizacion, asi que el registro lo hace esta funcion con service
+    // role despues de validar al administrador. `anon` no ejecuta la RPC.
+    if (action === "register_pos_device") {
+      const deviceCode = String(targetId || "").trim();
+
+      if (!deviceCode || !branchId) {
+        return jsonResponse({
+          ok: false,
+          message: "No se recibió el dispositivo o la sucursal a registrar.",
+        });
+      }
+
+      const { data: device, error: deviceError } = await supabaseAdmin.rpc(
+        "register_pos_device",
+        {
+          p_device_code: deviceCode,
+          p_branch_id: branchId,
+          p_admin_id: adminUser.id,
+        }
+      );
+
+      if (deviceError) {
+        console.error("Error registrando el dispositivo POS:", deviceError);
+      }
+
+      if (deviceError || !device?.success || !device?.branch?.id) {
+        return jsonResponse({
+          ok: false,
+          message: device?.message || "No se pudo registrar el dispositivo.",
+        });
+      }
+
+      return jsonResponse({
+        ok: true,
+        authorizedBy: adminUser.id,
+        authorizedByUsername: adminUser.username,
+        action,
+        targetId: deviceCode,
+        branchId,
+        device: device.branch,
+      });
+    }
+
     const grantMinutes = Object.hasOwn(DB_ENFORCED_GRANT_MINUTES, action)
       ? DB_ENFORCED_GRANT_MINUTES[action]
       : null;
