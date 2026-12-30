@@ -138,6 +138,12 @@ el modelo de confianza para la sesion iniciada sigue igual.
 la ejecuta `service_role`, desde `authorize-admin-action`, con el administrador que valido su
 contrasena. Hasta aplicar esa migracion `anon` conserva el `EXECUTE` que le dejo `20261122120000`.
 
+**Desactivar clientes: admin o autorizacion vigente (22 nov 2026, migracion `20261230202716`,
+KNOWN_ISSUES #107).** Un trigger en `customers` rechaza con `42501` (`ADMIN_GRANT_REQUIRED`) el
+cambio de `status` de activo a inactivo desde la API si quien llama no es admin ni tiene un grant
+vigente de `customers_deactivate` o `deactivate_fiscal_customer`. `authorize-admin-action` registra
+esas autorizaciones por 5 minutos. Activar y editar siguen abiertos a `authenticated`.
+
 **Kits: editar y eliminar solo para administradores (1 nov 2026, rama `feat/kits-vigencia-por-fechas`).**
 En Promociones y Kits, los botones Editar, Eliminar y Renovar vigencia solo se muestran si el hook `useIsAdmin`
 (`src/hooks/useIsAdmin.js`, sobre `checkUserIsAdmin`) confirma que el usuario es administrador. Es
