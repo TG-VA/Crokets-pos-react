@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const read = (path) => readFileSync(join(process.cwd(), path), "utf8");
 
 const sql = read(
-  "supabase/migrations/20261122160000_products_deactivate_admin_or_grant.sql"
+  "supabase/migrations/20261230202952_products_deactivate_admin_or_grant.sql"
 )
   .replace(/--.*$/gm, "")
   .replace(/\s+/g, " ");
