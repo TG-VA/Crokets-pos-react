@@ -74,10 +74,13 @@ export const registerPosDevice = async ({
   password,
 }) => {
   try {
+    // authorize-admin-action valida al administrador y registra el dispositivo con
+    // service role: antes del login no hay sesion y anon no ejecuta la RPC.
     const authResult = await authorizeAdminAction({
       action: "register_pos_device",
       username,
       password,
+      targetId: deviceCode,
       branchId,
     });
 
@@ -85,27 +88,21 @@ export const registerPosDevice = async ({
       return { success: false, error: authResult.message };
     }
 
-    const { data, error } = await supabase.rpc("register_pos_device", {
-      p_device_code: deviceCode,
-      p_branch_id: branchId,
-      p_admin_id: authResult.authorizedBy,
-    });
+    const device = authResult.device;
 
-    if (error) throw error;
-
-    if (!data?.success || !data?.branch?.id) {
+    if (!device?.id) {
       return {
         success: false,
-        error: data?.message || "No se pudo registrar el dispositivo.",
+        error: "No se pudo registrar el dispositivo.",
       };
     }
 
     return {
       success: true,
       branch: {
-        id: data.branch.id,
-        name: data.branch.name,
-        code: data.branch.code,
+        id: device.id,
+        name: device.name,
+        code: device.code,
       },
     };
   } catch (error) {
