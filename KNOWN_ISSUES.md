@@ -3216,6 +3216,27 @@ en `public` y devuelve solo lo que `Login.jsx` y la activacion del dispositivo l
   activas). Cerrarlo requiere mover esas lecturas a una RPC de login.
 - `_rpc_backup_20260927_pr90` es una tabla de respaldo que sigue en `public`.
 
+### 107. Desactivar clientes solo se protegia en la interfaz
+
+**Estado:** listo para desplegar (22 nov 2026, rama `fix/security-customers-deactivate-server`).
+
+**Problema:** `customers_deactivate` (Clientes) y `deactivate_fiscal_customer` (Facturacion) pedian
+la autorizacion de un administrador en `AdminAuthorizationModal`, pero la base no la comprobaba:
+cualquier sesion podia hacer `update customers set status = false` directo por PostgREST.
+
+**Solucion:** trigger `customers_deactivate_admin_or_grant` (`BEFORE UPDATE OF status`) en la
+migracion `20261230202716`. Desde la API, pasar de activo a inactivo exige `is_admin()` o un grant
+vigente de cualquiera de las dos acciones en `admin_action_grants`; la sucursal no se compara
+porque los clientes son globales. `authorize-admin-action` registra esas autorizaciones por 5
+minutos. No cambia ningun cliente ni requiere instalador nuevo.
+
+**Despliegue:** primero la edge function, luego la migracion.
+
+**Limitacion:** si la autorizacion vence antes de confirmar (mas de 5 minutos), el cajero ve el
+mensaje generico "No se pudo actualizar" y debe volver a pedirla. El grant no se liga al cliente ni
+se consume al usarlo: mientras este vigente, quien lo recibio puede desactivar cualquier cliente
+desde la API, no solo el que el administrador autorizo.
+
 ### 108. Las salidas de efectivo solo se protegian en la interfaz
 
 **Estado:** listo para desplegar (22 nov 2026, rama `fix/security-cash-exit-server`).
