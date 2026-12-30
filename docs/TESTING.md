@@ -13,7 +13,7 @@ componentes). No hay carpeta central de tests.
 
 ## Cobertura actual (22 nov 2026)
 
-399 archivos de test (**3865 casos**) concentrados en utilidades puras, contratos de servicios, hooks
+405 archivos de test (**3919 casos**) concentrados en utilidades puras, contratos de servicios, hooks
 y el proceso principal de Electron:
 
 | Área                                                      | Archivo                                                                            |
@@ -77,6 +77,7 @@ y el proceso principal de Electron:
 | Contrato SQL de precio 0 por sucursal                     | `supabase/migrations/branchProductsZeroPriceContract.test.js`                      |
 | Contrato SQL de RLS y escritura admin en branches         | `supabase/migrations/branchesRlsAdminWriteContract.test.js`                        |
 | Contrato SQL de escritura admin en usuarios y roles       | `supabase/migrations/usersRolesWriteAdminOnlyContract.test.js`                     |
+| Contrato SQL: anon solo con lo del login                  | `supabase/migrations/revokeAnonGrantsContract.test.js`                             |
 | Contrato SQL: desactivar productos con admin o grant      | `supabase/migrations/productsDeactivateAdminOrGrantContract.test.js`               |
 | Modificar producto: desactivar pide admin                 | `.../ProductsModify/hooks/useProductsModify.test.js`                               |
 | Contrato SQL de username insensible a mayusculas          | `supabase/migrations/usersUsernameCaseInsensitiveContract.test.js`                 |
@@ -181,7 +182,11 @@ y el proceso principal de Electron:
 | Reportes: comisiones por paginas de la RPC                | `.../PageCommissionsReport/services/commissionsReportPagination.test.js`           |
 | Saldo de puntos compartido (paginado)                     | `src/services/customers/customerPointsBalanceService.test.js`                      |
 | Orden por fecha descendente de lecturas paginadas         | `src/utils/sortByDateDesc.test.js`                                                 |
-| Clientes de puntos y movimientos (paginados)              | `.../CustomersList/services/customersListService.test.js`                          |
+| Clientes de puntos (paginados) y busqueda fiscal          | `.../CustomersList/services/customersListService.test.js`                          |
+| Listado de clientes: filtro, orden y telefono por digitos | `.../CustomersList/services/customersListCalculationService.test.js`               |
+| Listado de clientes: carga, estado, fiscal y realtime     | `.../CustomersList/hooks/useCustomersList.test.js`                                 |
+| Modal de cliente: sin X, cierre por ESC/Cancelar/overlay  | `.../Modals/CustomerModal/CustomerModal.test.jsx`                                  |
+| Menu de clientes: acceso admin y sessionStorage           | `.../NavbarCustomers/NavbarCustomers.test.jsx`                                     |
 | Historial de puntos (paginado)                            | `.../PointsHistory/services/pointsHistoryService.test.js`                          |
 | Historial de ventas: tickets, relaciones y puntos         | `.../SalesComponents/services/salesHistoryService.test.js`                         |
 | Devoluciones: reversion de puntos acotada por saldo       | `.../SalesComponents/services/returnsService.test.js`                              |
@@ -243,19 +248,19 @@ y el proceso principal de Electron:
 | Traspasos: hero (sucursal y KPIs operativos)              | `.../PageTransfers/components/HeroSection.test.jsx`                                |
 | Traspasos: espacio de recepcion (armado y aviso 0s)       | `.../PageTransfers/components/ReceiveWorkspace.test.jsx`                           |
 | Traspasos: modal de detalle (titulo, origen y destino)    | `.../PageTransfers/components/modals/TransferDetailModal.test.jsx`                 |
-| Traspasos: busqueda de productos con existencia           | `.../PageTransfers/hooks/useProductLookup.test.js`                                 |
+| Traspasos: busqueda con stock, agotados y locales         | `.../PageTransfers/hooks/useProductLookup.test.js`                                 |
 | Traspasos: recepcion (cantidades, cero y recarga)         | `.../PageTransfers/hooks/useReceiveForm.test.js`                                   |
 | Traspasos: formulario de envio (borrador y stock)         | `.../PageTransfers/hooks/useSendForm.test.js`                                      |
 | Traspasos: carga de sucursales y ordenes                  | `.../PageTransfers/hooks/useTransferDataLoad.test.js`                              |
 | Traspasos: estado de la pagina                            | `.../PageTransfers/hooks/useTransferPage.test.js`                                  |
-| Traspasos: carga y error en el buscador de la pagina      | `.../PageTransfers/PageTransfers.test.jsx`                                         |
+| Traspasos: buscador (origen, promocion y seleccion)       | `.../PageTransfers/PageTransfers.test.jsx`                                         |
 | Traspasos: servicio de datos (sucursales y ordenes)       | `.../PageTransfers/services/transferService.test.js`                               |
 | Traspasos: calculos de orden, recepcion y aviso 0s        | `.../PageTransfers/utils/TransfersCalculationService.test.js`                      |
 | Traspasos: utilidades (meta, fechas y presets)            | `.../PageTransfers/utils/transfersUtils.test.js`                                   |
 | Pedidos: formateadores y opciones de estado               | `.../PageOrders/utils/ordersFormatters.test.js`                                    |
 | Pedidos: clases de estatus                                | `.../PageOrders/utils/ordersStatusClasses.test.js`                                 |
 | Pedidos: reglas de producto global                        | `src/services/inventory/inventoryProductCalculationService.test.js`                |
-| Pedidos: busqueda de productos (locales y globales)       | `.../Modals/InventorySearchModal/InventorySearchModal.test.jsx`                    |
+| Busqueda de productos (locales, globales y stock)         | `.../Modals/InventorySearchModal/InventorySearchModal.test.jsx`                    |
 | Pedidos: borrador persistente por usuario y sucursal      | `src/contexts/OrderDraftContext.test.jsx`                                          |
 | Pedidos: detalle de producto por sucursal (hook)          | `.../PageOrders/hooks/useProductInsightsDetail.test.js`                            |
 | Pedidos: formulario de creacion (solo productos globales) | `.../PageOrders/hooks/useCreateOrderForm.test.jsx`                                 |
