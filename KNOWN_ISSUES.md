@@ -3146,6 +3146,76 @@ filtro los agrupa en `Ajuste`.
 
 ---
 
+### 104. Listado de clientes: saldo duplicado, recarga realtime con parpadeo y busquedas incompletas
+
+**Estado:** resuelto (22 nov 2026, rama `refactor/customers-list-hardening`).
+
+**Problema:**
+
+- `customersListService.fetchPointsMovements` y `calculatePointsBalanceByCustomer` duplicaban
+  `fetchPointsBalanceByCustomer` con otra regla (restaban `redeem` con `Math.abs`).
+- Cada evento realtime de `customers` o `customer_points` recargaba todo, mostraba
+  "Cargando clientes..." y una respuesta lenta podia pisar a una nueva.
+- `searchFiscalCustomerByPhone` usaba `.maybeSingle()`: con dos clientes fiscales con el mismo
+  telefono fallaba en silencio y la tarjeta no aparecia.
+- La busqueda libre no normalizaba telefonos: "55-1234-5678" no encontraba "5512345678".
+- `NavbarCustomers` importaba `supabase` para leer el usuario y su rol (DIP).
+- `CustomerModal` tenia una X redundante con "Cancelar".
+- El modulo tenia 7 warnings de ESLint.
+
+**Solucion:**
+
+- `useCustomersList` lee el saldo con `fetchPointsBalanceByCustomer` (suma con signo). Se verifico
+  en la BD que `chk_customer_points_movement_type` solo admite `earn` y `redeem` y que los 60
+  `redeem` existentes tienen `points` negativo, asi que los saldos no cambian.
+- Realtime con debounce de 500 ms (`REALTIME_RELOAD_DEBOUNCE_MS`), recarga silenciosa (sin
+  `loadingCustomers`) y un contador de peticiones que descarta respuestas obsoletas.
+- `searchFiscalCustomerByPhone` usa `.limit(1)` y devuelve el primero, como `findCustomerByPhone`.
+- `filterAndSortCustomers` tambien compara telefonos por digitos cuando el termino tiene forma de telefono (solo digitos y separadores); un termino de texto con digitos ("juan2") no usa esa rama.
+- `NavbarCustomers` usa `useAuth` y `checkUserIsAdmin`. En la BD todos los roles estan en
+  minusculas y todos los usuarios con `status = true`, de modo que el resultado coincide con el
+  check local anterior (que pasaba el rol a minusculas y aceptaba `status` nulo).
+- Se quito la X de `CustomerModal` y `.closeButton`; ESC, "Cancelar" y el overlay siguen cerrando.
+- 0 warnings de ESLint en `src/components/CustomersComponents` y `src/pages/Customers`.
+
+**Fuera de alcance:** RLS y autorizacion de admin en el servidor siguen bajo la decision
+"hardening sin habilitar RLS" (ver arriba).
+
+**Cobertura de tests:** `useCustomersList.test.js` (nuevo), `CustomerModal.test.jsx` (nuevo),
+`NavbarCustomers.test.jsx` (nuevo), `customersListService.test.js` (busqueda fiscal) y
+`customersListCalculationService.test.js` (telefono por digitos).
+
+### 105. `anon` podia leer, modificar y vaciar las tablas sin RLS sin iniciar sesion
+
+**Estado:** migracion aplicada al remoto el 30 dic 2026 (version remota `20261230182447`); pendientes abajo.
+
+**Problema:** los default privileges de `public` daban a `anon` `arwdDxtm` en tablas y `EXECUTE` en
+funciones. En las 31 tablas sin RLS con grants completos (`customers`, `customer_points`,
+`products`, `cash_cuts`, `invoices`, `system_settings`, `audit_logs`, `user_sessions`, etc.)
+cualquiera con la clave publica del instalador podia leer, modificar o hacer `TRUNCATE` sin sesion.
+`users`, `roles`, `permissions`, `role_permissions` y `user_roles` exponian todas sus columnas en
+lectura.
+
+**Solucion:** `20261122120000_revoke_anon_grants.sql` revoca todo a `anon` (y `EXECUTE` a `PUBLIC`)
+en `public` y devuelve solo lo que `Login.jsx` y la activacion del dispositivo leen antes de
+`signInWithPassword`. Los default privileges de `postgres` dejan de abrir los objetos nuevos.
+
+**Verificacion:** en produccion, dentro de una transaccion revertida: 0 cambios en 882 privilegios de
+`authenticated` y `service_role`; 5 lecturas del login permitidas y 11 accesos denegados.
+
+**Pendiente:**
+
+- `register_pos_device` es `security definer`, la puede ejecutar `anon` y acepta `p_admin_id` del
+  cliente sin comprobarlo: cualquiera puede registrar un dispositivo en cualquier sucursal. Corregido
+  en el PR #258: la registra `authorize-admin-action` con service role tras validar al administrador
+  y `20261230182637_register_pos_device_service_role_only.sql` la deja solo a `service_role`. Sigue
+  abierto hasta desplegar la edge, actualizar el instalador en todas las cajas y aplicar la migracion.
+- Los default privileges de `supabase_admin` siguen abriendo a `anon`; solo aplican a objetos que
+  cree ese rol, no a las migraciones del proyecto.
+- El login sigue leyendo `users` y `user_sessions` sin sesion (enumeracion de usuarios y de sesiones
+  activas). Cerrarlo requiere mover esas lecturas a una RPC de login.
+- `_rpc_backup_20260927_pr90` es una tabla de respaldo que sigue en `public`.
+
 ### 107. Desactivar clientes solo se protegia en la interfaz
 
 **Estado:** listo para desplegar (22 nov 2026, rama `fix/security-customers-deactivate-server`).

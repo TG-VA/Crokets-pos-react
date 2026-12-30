@@ -17,13 +17,13 @@ la consume a través de `src/lib/adminAuthorizationService.js` (modal `AdminAuth
 
 Request body:
 
-| Campo      | Requerido | Descripción                             |
-| ---------- | --------- | --------------------------------------- |
-| `username` | Sí        | Username del administrador              |
-| `password` | Sí        | Contraseña del administrador            |
-| `action`   | Sí        | Acción que se pretende autorizar        |
-| `targetId` | No        | Identificador del objetivo de la acción |
-| `branchId` | No        | Sucursal sobre la que aplica            |
+| Campo      | Requerido | Descripción                                                                                    |
+| ---------- | --------- | ---------------------------------------------------------------------------------------------- |
+| `username` | Sí        | Username del administrador                                                                     |
+| `password` | Sí        | Contraseña del administrador                                                                   |
+| `action`   | Sí        | Acción que se pretende autorizar                                                               |
+| `targetId` | No        | Identificador del objetivo de la acción (en `register_pos_device`, el `deviceCode` del equipo) |
+| `branchId` | No        | Sucursal sobre la que aplica                                                                   |
 
 Response (éxito, HTTP 200):
 
@@ -34,7 +34,8 @@ Response (éxito, HTTP 200):
   "authorizedByUsername": "<username>",
   "action": "<accion>",
   "targetId": "<uuid|null>",
-  "branchId": "<uuid|null>"
+  "branchId": "<uuid|null>",
+  "device": "<{ id, name, code } de la sucursal, solo en register_pos_device>"
 }
 ```
 
@@ -57,6 +58,15 @@ validar al administrador la función:
 
 La RPC `add_inventory_entry` acepta `is_admin()` o una fila vigente para el mismo usuario, acción y
 sucursal (ver `PERMISSIONS.md`). El resto de acciones no registra nada.
+
+### Vinculacion de dispositivos (`register_pos_device`)
+
+La vinculacion ocurre antes del login, sin sesion a la que ligar una autorizacion. Con
+`action = "register_pos_device"`, `targetId` = codigo del equipo y `branchId`, despues de validar
+usuario, rol y contrasena del administrador la funcion llama `register_pos_device` con service role y
+`p_admin_id` = el administrador validado, y devuelve la sucursal en `device`. Si falta el codigo o la
+sucursal, o la RPC falla o responde `success: false`, contesta `ok: false` con el mensaje. Desde la
+migracion `20261230182637` la RPC solo la ejecuta `service_role` (#258).
 
 ### Flujo de validación
 
