@@ -79,6 +79,7 @@ y el proceso principal de Electron:
 | Contrato SQL de escritura admin en usuarios y roles       | `supabase/migrations/usersRolesWriteAdminOnlyContract.test.js`                     |
 | Contrato SQL: anon solo con lo del login                  | `supabase/migrations/revokeAnonGrantsContract.test.js`                             |
 | Contrato SQL: desactivar clientes con admin o grant       | `supabase/migrations/customersDeactivateAdminOrGrantContract.test.js`              |
+| Contrato SQL: salidas de caja con admin o grant           | `supabase/migrations/cashExitAdminOrGrantContract.test.js`                         |
 | Contrato SQL de username insensible a mayusculas          | `supabase/migrations/usersUsernameCaseInsensitiveContract.test.js`                 |
 | Contrato SQL del CHECK de username en minusculas          | `supabase/migrations/usersUsernameLowercaseCheckContract.test.js`                  |
 | Contrato de authorize-admin-action (username)             | `supabase/functions/authorizeAdminActionUsernameContract.test.js`                  |
