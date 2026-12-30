@@ -148,17 +148,16 @@ describe("registerPosDevice", () => {
     password: "secreto",
   };
 
-  it("autoriza al administrador y registra el dispositivo", async () => {
+  beforeEach(() => {
+    supabase.rpc.mockReset();
+    authorizeAdminAction.mockReset();
+  });
+
+  it("delega el registro en authorize-admin-action con el codigo del dispositivo", async () => {
     authorizeAdminAction.mockResolvedValue({
       ok: true,
       authorizedBy: "user-1",
-    });
-    supabase.rpc.mockResolvedValue({
-      data: {
-        success: true,
-        branch: { id: "branch-1", name: "Centro", code: "C01" },
-      },
-      error: null,
+      device: { id: "branch-1", name: "Centro", code: "C01" },
     });
 
     const result = await registerPosDevice(credentials);
@@ -167,12 +166,8 @@ describe("registerPosDevice", () => {
       action: "register_pos_device",
       username: "admin",
       password: "secreto",
+      targetId: "device-uuid",
       branchId: "branch-1",
-    });
-    expect(supabase.rpc).toHaveBeenCalledWith("register_pos_device", {
-      p_device_code: "device-uuid",
-      p_branch_id: "branch-1",
-      p_admin_id: "user-1",
     });
     expect(result).toEqual({
       success: true,
@@ -180,45 +175,22 @@ describe("registerPosDevice", () => {
     });
   });
 
-  it("no llama al RPC si la autorización falla", async () => {
+  it("no llama al RPC desde el cliente", async () => {
     authorizeAdminAction.mockResolvedValue({
-      ok: false,
-      message: "Usuario administrador o contraseña incorrectos.",
+      ok: true,
+      authorizedBy: "user-1",
+      device: { id: "branch-1", name: "Centro", code: "C01" },
     });
 
-    const result = await registerPosDevice(credentials);
+    await registerPosDevice(credentials);
 
-    expect(result).toEqual({
-      success: false,
-      error: "Usuario administrador o contraseña incorrectos.",
-    });
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
 
-  it("propaga el error de transporte del RPC", async () => {
+  it("propaga el mensaje cuando la autorizacion o el registro fallan", async () => {
     authorizeAdminAction.mockResolvedValue({
-      ok: true,
-      authorizedBy: "user-1",
-    });
-    supabase.rpc.mockResolvedValue({
-      data: null,
-      error: { message: "network" },
-    });
-
-    const result = await registerPosDevice(credentials);
-
-    expect(result.success).toBe(false);
-    expect(result.error).toBe("network");
-  });
-
-  it("reporta el mensaje de negocio cuando la sucursal no existe", async () => {
-    authorizeAdminAction.mockResolvedValue({
-      ok: true,
-      authorizedBy: "user-1",
-    });
-    supabase.rpc.mockResolvedValue({
-      data: { success: false, message: "La sucursal no existe" },
-      error: null,
+      ok: false,
+      message: "La sucursal no existe",
     });
 
     const result = await registerPosDevice(credentials);
@@ -226,22 +198,37 @@ describe("registerPosDevice", () => {
     expect(result).toEqual({ success: false, error: "La sucursal no existe" });
   });
 
-  it("falla si la respuesta no incluye id de sucursal", async () => {
+  it("falla si la respuesta no incluye la sucursal registrada", async () => {
     authorizeAdminAction.mockResolvedValue({
       ok: true,
       authorizedBy: "user-1",
-    });
-    supabase.rpc.mockResolvedValue({
-      data: { success: true, branch: { name: "Sin id" } },
-      error: null,
+      device: null,
     });
 
     const result = await registerPosDevice(credentials);
 
-    expect(result.success).toBe(false);
+    expect(result).toEqual({
+      success: false,
+      error: "No se pudo registrar el dispositivo.",
+    });
   });
 
-  it("captura excepciones inesperadas de la autorización", async () => {
+  it("falla si la sucursal registrada no trae id", async () => {
+    authorizeAdminAction.mockResolvedValue({
+      ok: true,
+      authorizedBy: "user-1",
+      device: { name: "Sin id" },
+    });
+
+    const result = await registerPosDevice(credentials);
+
+    expect(result).toEqual({
+      success: false,
+      error: "No se pudo registrar el dispositivo.",
+    });
+  });
+
+  it("captura excepciones inesperadas de la autorizacion", async () => {
     authorizeAdminAction.mockRejectedValue(new Error("boom"));
 
     const result = await registerPosDevice(credentials);

@@ -3206,8 +3206,10 @@ en `public` y devuelve solo lo que `Login.jsx` y la activacion del dispositivo l
 **Pendiente:**
 
 - `register_pos_device` es `security definer`, la puede ejecutar `anon` y acepta `p_admin_id` del
-  cliente sin comprobarlo: cualquiera puede registrar un dispositivo en cualquier sucursal. Se
-  corrige aparte ligandola a `admin_action_grants`.
+  cliente sin comprobarlo: cualquiera puede registrar un dispositivo en cualquier sucursal. Corregido
+  en el PR #258: la registra `authorize-admin-action` con service role tras validar al administrador
+  y `20261230182637_register_pos_device_service_role_only.sql` la deja solo a `service_role`. Sigue
+  abierto hasta desplegar la edge, actualizar el instalador en todas las cajas y aplicar la migracion.
 - Los default privileges de `supabase_admin` siguen abriendo a `anon`; solo aplican a objetos que
   cree ese rol, no a las migraciones del proyecto.
 - El login sigue leyendo `users` y `user_sessions` sin sesion (enumeracion de usuarios y de sesiones
