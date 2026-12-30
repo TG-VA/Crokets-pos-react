@@ -40,4 +40,16 @@ describe("register_pos_device solo se ejecuta con service role", () => {
       edgeSource.indexOf('"register_pos_device"')
     );
   });
+
+  it("la edge function registra despues de comprobar que el usuario autenticado es el admin", () => {
+    expect(
+      edgeSource.indexOf("signInData.user.id !== adminUser.id")
+    ).toBeLessThan(edgeSource.indexOf('action === "register_pos_device"'));
+  });
+
+  it("la edge function rechaza el registro sin exito o sin sucursal", () => {
+    expect(edgeSource).toContain(
+      "if (deviceError || !device?.success || !device?.branch?.id) {"
+    );
+  });
 });

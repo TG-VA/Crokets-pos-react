@@ -213,6 +213,21 @@ describe("registerPosDevice", () => {
     });
   });
 
+  it("falla si la sucursal registrada no trae id", async () => {
+    authorizeAdminAction.mockResolvedValue({
+      ok: true,
+      authorizedBy: "user-1",
+      device: { name: "Sin id" },
+    });
+
+    const result = await registerPosDevice(credentials);
+
+    expect(result).toEqual({
+      success: false,
+      error: "No se pudo registrar el dispositivo.",
+    });
+  });
+
   it("captura excepciones inesperadas de la autorizacion", async () => {
     authorizeAdminAction.mockRejectedValue(new Error("boom"));
 
