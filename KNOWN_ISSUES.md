@@ -3218,7 +3218,7 @@ en `public` y devuelve solo lo que `Login.jsx` y la activacion del dispositivo l
 
 ### 107. Desactivar clientes solo se protegia en la interfaz
 
-**Estado:** listo para desplegar (22 nov 2026, rama `fix/security-customers-deactivate-server`).
+**Estado:** aplicado el 30 dic 2026: edge function desplegada y migracion en el remoto (version `20261230205442`).
 
 **Problema:** `customers_deactivate` (Clientes) y `deactivate_fiscal_customer` (Facturacion) pedian
 la autorizacion de un administrador en `AdminAuthorizationModal`, pero la base no la comprobaba:
@@ -3239,7 +3239,7 @@ desde la API, no solo el que el administrador autorizo.
 
 ### 108. Las salidas de efectivo solo se protegian en la interfaz
 
-**Estado:** listo para desplegar (22 nov 2026, rama `fix/security-cash-exit-server`).
+**Estado:** aplicado el 30 dic 2026: edge function desplegada y migracion en el remoto (version `20261230205453`).
 
 **Problema:** Ventas > Salida pedia la autorizacion de un administrador (`cash_exit_access`) solo
 en `AdminAuthorizationModal`. La politica de insert de `cash_movements` solo exige que la sesion de
@@ -3257,7 +3257,7 @@ ve el error de guardado y debe volver a pedirla.
 
 ### 109. Desactivar productos solo se protegia en la interfaz, y Modificar no lo protegia
 
-**Estado:** listo para desplegar (22 nov 2026, rama `fix/security-products-deactivate-server`).
+**Estado:** edge function desplegada el 30 dic 2026; la migracion `20261230202952` espera a que todas las cajas tengan el instalador con el cambio de Eliminar.
 
 **Problema:** Productos > Eliminar (que pone `status = false`) pedia la autorizacion de un
 administrador (`products_delete_access`) solo en la interfaz. Productos > Modificar, sin proteger,
