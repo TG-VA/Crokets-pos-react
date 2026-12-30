@@ -367,5 +367,33 @@ describe("productCrudService", () => {
       expect(result.error).toBe("Producto no encontrado.");
       expect(productsQ.update).not.toHaveBeenCalled();
     });
+
+    it("propaga code y hint cuando el trigger rechaza la desactivacion", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      productsQ.maybeSingle.mockResolvedValue({
+        data: { id: "p1", barcode: "ABC" },
+        error: null,
+      });
+      productsQ.update.mockReturnValue(
+        thenableQuery({
+          data: null,
+          error: {
+            code: "42501",
+            hint: "ADMIN_GRANT_REQUIRED",
+            message: "Se requiere autorizacion",
+          },
+        })
+      );
+
+      const result = await deleteProductByCodigo("ABC");
+
+      expect(result).toMatchObject({
+        success: false,
+        code: "42501",
+        hint: "ADMIN_GRANT_REQUIRED",
+        error: "Se requiere autorizacion",
+      });
+      expect(inventoryQ.update).not.toHaveBeenCalled();
+    });
   });
 });

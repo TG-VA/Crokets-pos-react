@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
-const formState = vi.hoisted(() => ({ current: {} }));
+const { formState, domArgs } = vi.hoisted(() => ({
+  formState: { current: {} },
+  domArgs: { current: null },
+}));
 
 vi.mock("../../../../../contexts/ProductsContext", () => ({
   useProducts: () => ({
@@ -52,15 +55,18 @@ vi.mock("./useProductModifyForm", () => ({
 }));
 
 vi.mock("./useProductModifyDOM", () => ({
-  useProductModifyDOM: () => ({
-    bodyRef: { current: null },
-    submitArmed: false,
-    setSubmitArmed: vi.fn(),
-    focusFirstInvalidField: vi.fn(),
-    preventNumberScrollChange: vi.fn(),
-    preventNumberArrows: vi.fn(),
-    handleContentKeyDown: vi.fn(),
-  }),
+  useProductModifyDOM: (args) => {
+    domArgs.current = args;
+    return {
+      bodyRef: { current: null },
+      submitArmed: false,
+      setSubmitArmed: vi.fn(),
+      focusFirstInvalidField: vi.fn(),
+      preventNumberScrollChange: vi.fn(),
+      preventNumberArrows: vi.fn(),
+      handleContentKeyDown: vi.fn(),
+    };
+  },
 }));
 
 vi.mock("../services/productModifyCalculationService", () => ({
@@ -113,6 +119,8 @@ describe("useProductsModify: desactivar requiere admin", () => {
 
     expect(checkUserIsAdmin).toHaveBeenCalledWith("user-1");
     expect(result.current.adminAuthOpen).toBe(true);
+    // Con el modal de autorizacion abierto, Enter/F10 no debe volver a guardar.
+    expect(domArgs.current.appModalIsOpen).toBe(true);
     expect(saveProductModifications).not.toHaveBeenCalled();
 
     await act(async () => result.current.handleAdminAuthorized());

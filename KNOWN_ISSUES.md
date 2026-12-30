@@ -3228,12 +3228,19 @@ directo por PostgREST.
 **Solucion:**
 
 - Trigger `products_deactivate_admin_or_grant` (`BEFORE UPDATE OF status`) en la migracion
-  `20261122160000`: desde la API, pasar de activo a inactivo exige `is_admin()` o un grant vigente
+  `20261230202952`: desde la API, pasar de activo a inactivo exige `is_admin()` o un grant vigente
   de `products_delete_access`. La sucursal no se compara porque el catalogo es global.
 - `authorize-admin-action` registra esa autorizacion por 30 minutos (la de Eliminar se pide al
   entrar a la seccion).
 - `useProductsModify`: si un no admin guarda un producto que pasa de activo a inactivo, abre
   `AdminAuthorizationModal` y guarda solo tras la autorizacion. Editar y activar no cambian.
+- `useProductsDelete`: la autorizacion de Eliminar se pide al entrar a la seccion y no vence en la
+  interfaz. Si el trigger responde `ADMIN_GRANT_REQUIRED` (grant vencido), la pantalla vuelve a
+  abrir `AdminAuthorizationModal` y reintenta con el mismo producto, como Inventario.
+  `deleteProductByCodigo` propaga `code` y `hint` del error.
+- Efecto en kits: `delete_kit_transaction` tambien pone `status = false` en el producto del kit, asi
+  que eliminar un kit pasa a exigir admin o grant. La UI ya limita esa accion a administradores
+  (PERMISSIONS.md, Kits), asi que no hay regresion.
 
 **Despliegue:** edge function, luego instalador, luego migracion. Con un instalador anterior, un
 cajero que desactiva desde Modificar recibe el error de guardado.

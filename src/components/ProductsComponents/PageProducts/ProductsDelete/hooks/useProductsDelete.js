@@ -2,11 +2,15 @@ import { useState } from "react";
 import { useProducts } from "../../../../../contexts/ProductsContext";
 import { useProductsDeleteDOM } from "./useProductsDeleteDOM";
 import { useAppModal } from "../../../../../hooks/useAppModal";
+import useGrantReauthorization from "../../../../../hooks/useGrantReauthorization";
+import { useBranch } from "../../../../../contexts/BranchContext";
+import { isAdminGrantRequiredError } from "../../../../../lib/adminAuthorizationService";
 
 const CONFIRM_TEXT = "ELIMINAR";
 
 export const useProductsDelete = () => {
   const { products, getProductByCodigo, deleteProductByCodigo } = useProducts();
+  const { branch } = useBranch();
 
   const [barcode, setBarcode] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -17,9 +21,15 @@ export const useProductsDelete = () => {
   // Extraemos toda la lógica pesada desde el hook global
   const { appModal, closeAppModal, showAppAlert, showAppConfirm } =
     useAppModal();
+  const {
+    reauthorizationOpen,
+    requestReauthorization,
+    closeReauthorization,
+    confirmReauthorization,
+  } = useGrantReauthorization();
 
   const { inputRef, focusBarcodeInput } = useProductsDeleteDOM({
-    appModalIsOpen: appModal.isOpen,
+    appModalIsOpen: appModal.isOpen || reauthorizationOpen,
     setSearchModalOpen,
   });
 
@@ -68,6 +78,13 @@ export const useProductsDelete = () => {
     try {
       setDeleting(true);
       const result = await deleteProductByCodigo(selectedProduct.codigo);
+
+      // La autorizacion de 30 minutos vencio (o no existe): se vuelve a pedir
+      // sin salir de la pantalla y se reintenta con el mismo producto.
+      if (isAdminGrantRequiredError(result)) {
+        requestReauthorization();
+        return;
+      }
 
       if (!result?.success) {
         // Trazabilidad en consola mantenida estrictamente para producción
@@ -119,6 +136,10 @@ export const useProductsDelete = () => {
     });
   };
 
+  const handleReauthorized = () => {
+    confirmReauthorization(executeDelete);
+  };
+
   const canDelete =
     !!selectedProduct && confirmText.trim().toUpperCase() === CONFIRM_TEXT;
 
@@ -141,5 +162,9 @@ export const useProductsDelete = () => {
     handleDelete,
     canDelete,
     CONFIRM_TEXT,
+    reauthorizationOpen,
+    closeReauthorization,
+    handleReauthorized,
+    branchId: branch?.id || null,
   };
 };

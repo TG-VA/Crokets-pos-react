@@ -400,10 +400,14 @@ export const deleteProductByCodigo = async (codigo) => {
   } catch (error) {
     console.error("Error eliminando producto:", error);
 
+    // `code` y `hint` permiten detectar la autorizacion vencida del trigger
+    // `products_deactivate_admin_or_grant` (42501 / ADMIN_GRANT_REQUIRED).
     return {
       success: false,
       data: null,
       error: error.message || "Error al eliminar producto.",
+      code: error?.code ?? null,
+      hint: error?.hint ?? null,
       partial: false,
     };
   }
