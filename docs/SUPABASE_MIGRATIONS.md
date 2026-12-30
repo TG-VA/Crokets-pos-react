@@ -145,7 +145,9 @@ supabase db push
     exigen `authenticated` y, desde `20260917190000`, validan que el usuario autenticado tenga
     membresía activa en `user_branches` para esa sucursal o sea `is_admin()`. No devuelven más que la
     sesión de caja. Ver `KNOWN_ISSUES.md` #29.
-  - `register_pos_device` (`20261016000000`) es `SECURITY DEFINER` y se concede a `anon` porque el
+  - `register_pos_device` (`20261016000000`) pasa a solo `service_role` con `20261230182637`: la
+    invoca `authorize-admin-action` con el `id` del administrador ya validado. Hasta aplicar esa
+    migracion sigue vigente lo siguiente. Es `SECURITY DEFINER` y se concede a `anon` porque el
     asistente de vinculación corre en la pantalla de login, **antes** de tener sesión. Mitiga la
     elevación validando que `p_admin_id` sea un usuario activo con rol `admin` (el `authorizedBy`
     que devuelve la edge function `authorize-admin-action` tras validar usuario/contraseña) y
