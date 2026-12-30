@@ -3187,7 +3187,7 @@ filtro los agrupa en `Ajuste`.
 
 ### 105. `anon` podia leer, modificar y vaciar las tablas sin RLS sin iniciar sesion
 
-**Estado:** migracion lista, pendiente de aplicar (22 nov 2026, rama `fix/security-revoke-anon-grants`).
+**Estado:** migracion aplicada al remoto el 30 dic 2026 (version remota `20261230182447`); pendientes abajo.
 
 **Problema:** los default privileges de `public` daban a `anon` `arwdDxtm` en tablas y `EXECUTE` en
 funciones. En las 31 tablas sin RLS con grants completos (`customers`, `customer_points`,
