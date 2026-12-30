@@ -134,6 +134,10 @@ y `user_sessions (id, user_id, branch_id, status, ended_at)`, mas `EXECUTE` en
 `get_email_by_username`, `get_branch_by_device` y `register_pos_device`. `authenticated` no cambia:
 el modelo de confianza para la sesion iniciada sigue igual.
 
+`register_pos_device` deja de ser pre-auth para el cliente (#258, migracion `20261230182637`): solo
+la ejecuta `service_role`, desde `authorize-admin-action`, con el administrador que valido su
+contrasena. Hasta aplicar esa migracion `anon` conserva el `EXECUTE` que le dejo `20261122120000`.
+
 **Kits: editar y eliminar solo para administradores (1 nov 2026, rama `feat/kits-vigencia-por-fechas`).**
 En Promociones y Kits, los botones Editar, Eliminar y Renovar vigencia solo se muestran si el hook `useIsAdmin`
 (`src/hooks/useIsAdmin.js`, sobre `checkUserIsAdmin`) confirma que el usuario es administrador. Es
